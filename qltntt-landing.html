@@ -1,0 +1,1993 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QLTNTT – Hệ thống Quản lý Thiếu Nhi Thánh Thể</title>
+  <meta name="description" content="Số hóa toàn bộ hoạt động đoàn TNTT – từ điểm danh, giáo lý đến thông báo phụ huynh. Hiện đại, dễ dùng, phù hợp mọi giáo xứ." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ───────────────────────────────────────────────
+       DESIGN TOKENS
+    ─────────────────────────────────────────────── */
+    :root {
+      --navy:       #0F2D52;
+      --blue:       #1A4B8C;
+      --blue-mid:   #2563EB;
+      --blue-light: #DBEAFE;
+      --gold:       #C8922A;
+      --gold-light: #FDF3DC;
+      --gold-pale:  #FFFBF0;
+      --white:      #FFFFFF;
+      --off-white:  #F8FAFF;
+      --gray-50:    #F1F5F9;
+      --gray-100:   #E2E8F0;
+      --gray-400:   #94A3B8;
+      --gray-600:   #475569;
+      --gray-900:   #0F172A;
+      --success:    #15803D;
+      --success-bg: #DCFCE7;
+
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-body:    'Be Vietnam Pro', system-ui, sans-serif;
+
+      --shadow-sm:  0 1px 3px rgba(15,45,82,.08), 0 1px 2px rgba(15,45,82,.06);
+      --shadow-md:  0 4px 16px rgba(15,45,82,.10), 0 2px 6px rgba(15,45,82,.07);
+      --shadow-lg:  0 16px 48px rgba(15,45,82,.14);
+      --shadow-gold:0 8px 32px rgba(200,146,42,.25);
+
+      --radius-sm:  6px;
+      --radius-md:  12px;
+      --radius-lg:  20px;
+      --radius-xl:  32px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      color: var(--gray-900);
+      background: var(--white);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── Typography ── */
+    h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; }
+    h1 { font-size: clamp(2.4rem, 5vw, 3.8rem); font-weight: 800; }
+    h2 { font-size: clamp(1.8rem, 3.5vw, 2.6rem); font-weight: 700; }
+    h3 { font-size: 1.2rem; font-weight: 600; }
+    p  { font-size: 1rem; color: var(--gray-600); }
+
+    a { text-decoration: none; color: inherit; }
+    img { max-width: 100%; display: block; }
+
+    /* ── Utilities ── */
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    .section { padding: 96px 0; }
+    .section--alt { background: var(--off-white); }
+    .section--gold { background: var(--gold-pale); }
+    .section--dark { background: var(--navy); }
+
+    .label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+    .label::before {
+      content: '';
+      display: inline-block;
+      width: 20px; height: 2px;
+      background: var(--gold);
+      border-radius: 2px;
+    }
+
+    .text-center { text-align: center; }
+    .text-gold   { color: var(--gold); }
+    .text-blue   { color: var(--blue); }
+    .text-white  { color: var(--white); }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: 50px;
+      font-family: var(--font-body);
+      font-size: .95rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all .25s cubic-bezier(.4,0,.2,1);
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--gold);
+      color: var(--white);
+      box-shadow: var(--shadow-gold);
+    }
+    .btn-primary:hover {
+      background: #b07d20;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(200,146,42,.40);
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--white);
+      border-color: rgba(255,255,255,.55);
+      backdrop-filter: blur(6px);
+    }
+    .btn-outline:hover {
+      background: rgba(255,255,255,.12);
+      border-color: rgba(255,255,255,.9);
+      transform: translateY(-2px);
+    }
+    .btn-outline-dark {
+      background: transparent;
+      color: var(--navy);
+      border-color: var(--navy);
+    }
+    .btn-outline-dark:hover {
+      background: var(--navy);
+      color: var(--white);
+      transform: translateY(-2px);
+    }
+    .btn-lg { padding: 17px 36px; font-size: 1.05rem; }
+
+    /* ── NAV ── */
+    .nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 0 24px;
+      transition: all .3s;
+    }
+    .nav.scrolled {
+      background: rgba(15,45,82,.96);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 4px 24px rgba(0,0,0,.20);
+    }
+    .nav-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--white);
+    }
+    .nav-logo-icon {
+      width: 36px; height: 36px;
+      background: var(--gold);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: .9rem;
+      font-weight: 500;
+      color: rgba(255,255,255,.80);
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-cta { display: flex; gap: 10px; align-items: center; }
+
+    /* Mobile nav */
+    .nav-toggle {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .nav-toggle span {
+      width: 24px; height: 2px;
+      background: var(--white);
+      border-radius: 2px;
+      transition: .3s;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse 120% 80% at 60% 0%, rgba(37,99,235,.18) 0%, transparent 60%),
+        linear-gradient(160deg, var(--navy) 0%, #0C3B6E 45%, #071F3C 100%);
+      display: flex;
+      align-items: center;
+      padding: 120px 24px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Decorative cross pattern */
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 1px 1px, rgba(255,255,255,.04) 1px, transparent 0);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+
+    /* Floating orbs */
+    .hero-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      animation: float 8s ease-in-out infinite;
+    }
+    .hero-orb-1 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(200,146,42,.18) 0%, transparent 70%);
+      top: -150px; right: -100px;
+    }
+    .hero-orb-2 {
+      width: 350px; height: 350px;
+      background: radial-gradient(circle, rgba(37,99,235,.20) 0%, transparent 70%);
+      bottom: -80px; left: -60px;
+      animation-delay: -4s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-30px) scale(1.05); }
+    }
+
+    .hero-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(200,146,42,.15);
+      border: 1px solid rgba(200,146,42,.35);
+      color: #F0B64A;
+      font-size: .82rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 50px;
+      margin-bottom: 20px;
+      width: fit-content;
+    }
+    .hero-eyebrow-dot {
+      width: 6px; height: 6px;
+      background: #F0B64A;
+      border-radius: 50%;
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%,100% { opacity:1; transform:scale(1); }
+      50% { opacity:.5; transform:scale(1.5); }
+    }
+
+    .hero h1 {
+      color: var(--white);
+      margin-bottom: 20px;
+      line-height: 1.15;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: #F0B64A;
+      position: relative;
+    }
+    .hero h1 em::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0;
+      bottom: 4px;
+      height: 3px;
+      background: linear-gradient(90deg, #F0B64A, transparent);
+      border-radius: 2px;
+    }
+
+    .hero-sub {
+      font-size: 1.1rem;
+      color: rgba(255,255,255,.72);
+      margin-bottom: 36px;
+      max-width: 480px;
+      line-height: 1.7;
+    }
+
+    .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 48px; }
+
+    .hero-stats {
+      display: flex;
+      gap: 32px;
+      padding-top: 32px;
+      border-top: 1px solid rgba(255,255,255,.10);
+    }
+    .hero-stat-val {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--white);
+      line-height: 1;
+    }
+    .hero-stat-label {
+      font-size: .8rem;
+      color: rgba(255,255,255,.55);
+      margin-top: 4px;
+    }
+
+    /* Hero visual */
+    .hero-visual {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .dashboard-mock {
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: var(--radius-lg);
+      backdrop-filter: blur(20px);
+      overflow: hidden;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 32px 80px rgba(0,0,0,.40), 0 0 0 1px rgba(255,255,255,.06);
+      animation: rise .9s cubic-bezier(.2,1,.4,1) both;
+    }
+    @keyframes rise {
+      from { opacity:0; transform:translateY(40px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    .mock-topbar {
+      background: rgba(15,45,82,.7);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .mock-dots { display:flex; gap:5px; }
+    .mock-dot {
+      width:8px;height:8px;border-radius:50%;
+    }
+    .mock-dot:nth-child(1){background:#FF5F57;}
+    .mock-dot:nth-child(2){background:#FFBD2E;}
+    .mock-dot:nth-child(3){background:#28CA41;}
+    .mock-title {
+      font-size:.75rem;font-weight:600;color:rgba(255,255,255,.6);
+      margin: 0 auto;
+    }
+
+    .mock-body { padding: 16px; }
+    .mock-greeting {
+      font-size:.85rem;font-weight:600;color:rgba(255,255,255,.9);
+      margin-bottom:14px;
+    }
+    .mock-kpi-row {
+      display:grid;grid-template-columns:1fr 1fr;gap:8px;
+      margin-bottom:12px;
+    }
+    .mock-kpi {
+      background:rgba(255,255,255,.07);
+      border:1px solid rgba(255,255,255,.09);
+      border-radius:8px;padding:10px 12px;
+    }
+    .mock-kpi-val {
+      font-family:var(--font-display);
+      font-size:1.4rem;font-weight:800;color:var(--white);
+    }
+    .mock-kpi-label {
+      font-size:.68rem;color:rgba(255,255,255,.5);margin-top:2px;
+    }
+    .mock-kpi-badge {
+      font-size:.65rem;font-weight:700;
+      color:#4ADE80;background:rgba(74,222,128,.15);
+      padding:1px 6px;border-radius:4px;
+      display:inline-block;margin-top:4px;
+    }
+
+    .mock-chart-area {
+      background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.07);
+      border-radius:8px;padding:12px;margin-bottom:10px;
+    }
+    .mock-chart-title {
+      font-size:.7rem;font-weight:600;color:rgba(255,255,255,.6);margin-bottom:8px;
+    }
+    .mock-bars {
+      display:flex;align-items:flex-end;gap:5px;height:52px;
+    }
+    .mock-bar {
+      flex:1;border-radius:3px 3px 0 0;
+      background:linear-gradient(180deg,rgba(37,99,235,.8),rgba(37,99,235,.3));
+      transition:.3s;
+    }
+    .mock-bar:hover { background:linear-gradient(180deg,#F0B64A,rgba(200,146,42,.4));}
+
+    .mock-notif-row {
+      display:flex;align-items:center;gap:8px;
+      padding:7px 10px;background:rgba(255,255,255,.05);
+      border-radius:6px;margin-bottom:6px;
+      border-left:3px solid #4ADE80;
+    }
+    .mock-notif-dot { width:7px;height:7px;border-radius:50%;background:#4ADE80;flex-shrink:0; }
+    .mock-notif-text { font-size:.68rem;color:rgba(255,255,255,.75); }
+
+    /* Floating badges on hero visual */
+    .hero-badge {
+      position: absolute;
+      background: rgba(255,255,255,.95);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      animation: badge-float 6s ease-in-out infinite;
+    }
+    .hero-badge-icon { font-size: 20px; }
+    .hero-badge-text { font-size: .78rem; font-weight: 700; color: var(--gray-900); line-height:1.3; }
+    .hero-badge-sub  { font-size: .68rem; color: var(--gray-400); }
+
+    .hero-badge--1 { bottom: -20px; left: -30px; animation-delay:0s; }
+    .hero-badge--2 { top: 20px; right: -30px; animation-delay:-2s; }
+
+    @keyframes badge-float {
+      0%,100% { transform:translateY(0); }
+      50%      { transform:translateY(-10px); }
+    }
+
+    /* ── PROBLEM ── */
+    .problem-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px;
+      margin-top: 56px;
+    }
+    .problem-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--gray-100);
+      position: relative;
+      overflow: hidden;
+      transition: transform .25s, box-shadow .25s;
+    }
+    .problem-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+    .problem-card::before {
+      content:'';
+      position:absolute;
+      top:0;left:0;right:0;
+      height:3px;
+      background:linear-gradient(90deg,#EF4444,#F97316);
+    }
+    .problem-icon {
+      width:48px;height:48px;
+      background:#FEF2F2;
+      border-radius:12px;
+      display:flex;align-items:center;justify-content:center;
+      font-size:22px;
+      margin-bottom:16px;
+    }
+    .problem-card h3 { font-size:1.05rem;margin-bottom:8px;color:var(--gray-900); }
+    .problem-card p  { font-size:.9rem;line-height:1.6; }
+
+    /* ── SOLUTION ── */
+    .solution-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .solution-text h2 { margin-bottom: 20px; color: var(--navy); }
+    .solution-text p  { margin-bottom: 28px; font-size:1.05rem; line-height:1.75; }
+
+    .solution-points { list-style:none; display:flex; flex-direction:column; gap:14px; }
+    .solution-point {
+      display:flex;align-items:flex-start;gap:12px;
+      font-size:.95rem;color:var(--gray-600);
+    }
+    .solution-point-icon {
+      width:26px;height:26px;
+      background:var(--gold-light);
+      border-radius:6px;
+      display:flex;align-items:center;justify-content:center;
+      font-size:13px;
+      flex-shrink:0;
+      margin-top:1px;
+    }
+
+    /* Solution visual */
+    .solution-visual {
+      position:relative;
+    }
+    .solution-card-stack {
+      display:flex;flex-direction:column;gap:12px;
+    }
+    .sol-card {
+      background:var(--white);
+      border-radius:var(--radius-md);
+      padding:16px 20px;
+      box-shadow:var(--shadow-md);
+      border:1px solid var(--gray-100);
+      display:flex;align-items:center;gap:14px;
+      transition:transform .2s,box-shadow .2s;
+    }
+    .sol-card:hover {
+      transform:translateX(6px);
+      box-shadow:var(--shadow-lg);
+    }
+    .sol-card-icon {
+      width:44px;height:44px;
+      border-radius:10px;
+      display:flex;align-items:center;justify-content:center;
+      font-size:20px;
+      flex-shrink:0;
+    }
+    .sol-card-title { font-size:.9rem;font-weight:700;color:var(--navy);margin-bottom:2px; }
+    .sol-card-desc  { font-size:.8rem;color:var(--gray-400); }
+
+    /* ── FEATURES ── */
+    .features-grid {
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:24px;
+      margin-top:56px;
+    }
+    .feature-card {
+      background:var(--white);
+      border-radius:var(--radius-lg);
+      padding:32px;
+      box-shadow:var(--shadow-sm);
+      border:1px solid var(--gray-100);
+      transition:all .3s cubic-bezier(.4,0,.2,1);
+      position:relative;
+      overflow:hidden;
+    }
+    .feature-card:hover {
+      transform:translateY(-6px);
+      box-shadow:var(--shadow-lg);
+      border-color:transparent;
+    }
+    .feature-card::after {
+      content:'';
+      position:absolute;
+      inset:0;
+      border-radius:var(--radius-lg);
+      border:2px solid transparent;
+      background:linear-gradient(135deg,var(--gold),var(--blue-mid)) border-box;
+      -webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);
+      -webkit-mask-composite:destination-out;
+      mask-composite:exclude;
+      opacity:0;
+      transition:.3s;
+    }
+    .feature-card:hover::after { opacity:1; }
+
+    .feature-icon-wrap {
+      width:56px;height:56px;
+      border-radius:14px;
+      display:flex;align-items:center;justify-content:center;
+      font-size:26px;
+      margin-bottom:20px;
+    }
+    .feature-card h3 { font-size:1.05rem;margin-bottom:8px;color:var(--navy); }
+    .feature-card p  { font-size:.88rem;line-height:1.65;margin-bottom:16px; }
+    .feature-benefit {
+      display:inline-flex;align-items:center;gap:6px;
+      font-size:.78rem;font-weight:700;
+      color:var(--gold);
+      background:var(--gold-light);
+      padding:4px 10px;border-radius:20px;
+    }
+
+    /* ── USERS ── */
+    .users-grid {
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:28px;
+      margin-top:56px;
+    }
+    .user-card {
+      border-radius:var(--radius-lg);
+      padding:36px 32px;
+      position:relative;
+      overflow:hidden;
+      transition:transform .25s,box-shadow .25s;
+    }
+    .user-card:hover { transform:translateY(-5px);box-shadow:var(--shadow-lg); }
+
+    .user-card--admin  { background:linear-gradient(135deg,var(--navy),#1a3a6b); color:var(--white); }
+    .user-card--ht     { background:linear-gradient(135deg,#1A4B8C,var(--blue-mid)); color:var(--white); }
+    .user-card--ph     { background:linear-gradient(135deg,var(--gold),#b37420); color:var(--white); }
+
+    .user-card h3 { font-size:1.2rem;margin-bottom:6px;color:var(--white); }
+    .user-card .user-role {
+      font-size:.8rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;
+      opacity:.7;margin-bottom:20px;
+    }
+    .user-card p { color:rgba(255,255,255,.82);font-size:.92rem;line-height:1.65;margin-bottom:20px; }
+    .user-avatar { font-size:48px;margin-bottom:16px; }
+    .user-benefits { list-style:none;display:flex;flex-direction:column;gap:10px; }
+    .user-benefit {
+      display:flex;align-items:flex-start;gap:10px;
+      font-size:.87rem;color:rgba(255,255,255,.88);
+    }
+    .user-check {
+      width:18px;height:18px;
+      background:rgba(255,255,255,.20);
+      border-radius:50%;
+      display:flex;align-items:center;justify-content:center;
+      font-size:10px;
+      flex-shrink:0;margin-top:1px;
+    }
+
+    /* ── HOW IT WORKS ── */
+    .how-steps {
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:0;
+      margin-top:60px;
+      position:relative;
+    }
+    .how-steps::before {
+      content:'';
+      position:absolute;
+      top:36px;left:calc(12.5%);right:calc(12.5%);
+      height:2px;
+      background:linear-gradient(90deg,var(--blue-light),var(--gold-light));
+      z-index:0;
+    }
+    .how-step {
+      text-align:center;padding:0 16px;position:relative;z-index:1;
+    }
+    .how-step-num {
+      width:72px;height:72px;
+      border-radius:50%;
+      display:flex;align-items:center;justify-content:center;
+      font-size:28px;
+      margin:0 auto 20px;
+      position:relative;
+      box-shadow:var(--shadow-md);
+      transition:transform .3s,box-shadow .3s;
+    }
+    .how-step:hover .how-step-num {
+      transform:scale(1.1);
+      box-shadow:var(--shadow-lg);
+    }
+    .how-step-num--1 { background:linear-gradient(135deg,var(--navy),var(--blue)); }
+    .how-step-num--2 { background:linear-gradient(135deg,var(--blue),var(--blue-mid)); }
+    .how-step-num--3 { background:linear-gradient(135deg,var(--blue-mid),#60A5FA); }
+    .how-step-num--4 { background:linear-gradient(135deg,var(--gold),#F0B64A); }
+
+    .how-step h3 { font-size:1rem;color:var(--navy);margin-bottom:8px; }
+    .how-step p  { font-size:.87rem;line-height:1.6; }
+
+    /* ── UI PREVIEW ── */
+    .preview-tabs {
+      display:flex;gap:8px;justify-content:center;
+      margin-bottom:36px;flex-wrap:wrap;
+    }
+    .preview-tab {
+      padding:9px 20px;
+      border-radius:50px;
+      font-size:.88rem;font-weight:600;
+      cursor:pointer;border:none;
+      transition:.2s;
+      background:var(--gray-100);color:var(--gray-600);
+      font-family:var(--font-body);
+    }
+    .preview-tab.active {
+      background:var(--navy);color:var(--white);
+      box-shadow:0 4px 16px rgba(15,45,82,.25);
+    }
+
+    .preview-content { display:none; }
+    .preview-content.active { display:block; animation:fadeIn .4s ease; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(8px);} to{opacity:1;transform:translateY(0);} }
+
+    .preview-mock {
+      background:var(--navy);
+      border-radius:var(--radius-xl);
+      padding:8px;
+      box-shadow:var(--shadow-lg),0 0 0 1px rgba(255,255,255,.06);
+      max-width:900px;margin:0 auto;
+    }
+    .preview-mock-inner {
+      background:var(--off-white);
+      border-radius:calc(var(--radius-xl) - 4px);
+      overflow:hidden;
+      min-height:400px;
+    }
+    .preview-topbar {
+      background:var(--navy);color:var(--white);
+      display:flex;align-items:center;justify-content:space-between;
+      padding:12px 24px;
+    }
+    .preview-logo { font-size:.9rem;font-weight:700; }
+    .preview-user { font-size:.8rem;opacity:.7; }
+    .preview-body { display:flex; }
+    .preview-sidebar {
+      width:180px;flex-shrink:0;
+      background:white;
+      border-right:1px solid var(--gray-100);
+      padding:16px 0;
+    }
+    .preview-nav-item {
+      padding:9px 18px;font-size:.8rem;font-weight:500;
+      color:var(--gray-600);cursor:pointer;
+      display:flex;align-items:center;gap:8px;
+      transition:.15s;
+    }
+    .preview-nav-item:hover,.preview-nav-item.active {
+      background:var(--blue-light);color:var(--blue);
+    }
+    .preview-main { flex:1;padding:20px;background:var(--off-white); }
+    .preview-title { font-size:1rem;font-weight:700;color:var(--navy);margin-bottom:14px; }
+    .preview-stat-row { display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px; }
+    .preview-stat {
+      background:white;border-radius:8px;padding:12px;
+      box-shadow:var(--shadow-sm);text-align:center;
+    }
+    .preview-stat-v { font-size:1.3rem;font-weight:800;color:var(--navy); }
+    .preview-stat-l { font-size:.68rem;color:var(--gray-400);margin-top:2px; }
+    .preview-table-wrap {
+      background:white;border-radius:10px;
+      box-shadow:var(--shadow-sm);overflow:hidden;
+    }
+    .preview-table-head {
+      background:var(--navy);
+      display:grid;grid-template-columns:2fr 1fr 1fr 1fr;
+      padding:8px 14px;
+    }
+    .preview-th { font-size:.7rem;font-weight:700;color:rgba(255,255,255,.7);text-transform:uppercase; }
+    .preview-table-row {
+      display:grid;grid-template-columns:2fr 1fr 1fr 1fr;
+      padding:9px 14px;border-bottom:1px solid var(--gray-100);
+      align-items:center;
+    }
+    .preview-table-row:last-child { border-bottom:none; }
+    .preview-table-row:hover { background:var(--blue-light); }
+    .preview-td { font-size:.78rem;color:var(--gray-600); }
+    .preview-td.name { font-weight:600;color:var(--gray-900); }
+    .preview-badge-g  { display:inline-block;padding:2px 8px;border-radius:4px;font-size:.68rem;font-weight:700;background:var(--success-bg);color:var(--success); }
+    .preview-badge-w  { display:inline-block;padding:2px 8px;border-radius:4px;font-size:.68rem;font-weight:700;background:#FEF9C3;color:#854D0E; }
+    .preview-badge-r  { display:inline-block;padding:2px 8px;border-radius:4px;font-size:.68rem;font-weight:700;background:#FEE2E2;color:#991B1B; }
+
+    /* Mobile preview */
+    .mobile-preview-wrap {
+      display:flex;gap:24px;justify-content:center;flex-wrap:wrap;
+      padding:0;
+    }
+    .phone {
+      width:240px;
+      background:#111;
+      border-radius:32px;
+      padding:6px;
+      box-shadow:0 24px 60px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.08);
+    }
+    .phone-inner {
+      border-radius:28px;overflow:hidden;background:white;
+    }
+    .phone-statusbar {
+      background:#000;color:white;
+      display:flex;justify-content:space-between;
+      padding:8px 14px 5px;
+      font-size:10px;font-weight:700;
+    }
+    .phone-topbar {
+      background:var(--navy);color:white;
+      padding:12px 14px;display:flex;align-items:center;justify-content:space-between;
+    }
+    .phone-topbar-title { font-size:13px;font-weight:700; }
+    .phone-body { padding:12px; }
+    .phone-card {
+      background:white;border:1px solid var(--gray-100);
+      border-radius:10px;padding:12px;
+      box-shadow:var(--shadow-sm);margin-bottom:8px;
+    }
+    .phone-card-title { font-size:11px;font-weight:700;color:var(--navy);margin-bottom:8px; }
+    .phone-kpi-row { display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px; }
+    .phone-kpi {
+      background:var(--blue-light);border-radius:6px;padding:8px;text-align:center;
+    }
+    .phone-kpi-v { font-size:16px;font-weight:800;color:var(--blue);line-height:1; }
+    .phone-kpi-l { font-size:9px;color:var(--gray-400);margin-top:2px; }
+
+    .phone-attend-row {
+      display:flex;align-items:center;gap:7px;
+      padding:7px 0;border-bottom:1px solid var(--gray-100);
+    }
+    .phone-attend-row:last-child { border-bottom:none; }
+    .phone-avatar {
+      width:24px;height:24px;border-radius:50%;
+      background:var(--blue-mid);color:white;
+      font-size:9px;font-weight:700;
+      display:flex;align-items:center;justify-content:center;flex-shrink:0;
+    }
+    .phone-attend-name { flex:1;font-size:10px;font-weight:600;color:var(--gray-900); }
+    .phone-btn-group { display:flex;gap:2px; }
+    .phone-btn {
+      padding:3px 7px;border-radius:3px;font-size:9px;font-weight:700;border:none;cursor:pointer;
+    }
+    .pb-p { background:#22C55E;color:white; }
+    .pb-v { background:#EF4444;color:white; }
+    .pb-inactive { background:var(--gray-100);color:var(--gray-400); }
+
+    .phone-notif {
+      display:flex;align-items:flex-start;gap:8px;
+      padding:9px;background:#FEF2F2;border-left:3px solid #EF4444;
+      border-radius:6px;margin-bottom:6px;font-size:10px;color:var(--gray-600);line-height:1.4;
+    }
+
+    .phone-bottomtab {
+      display:flex;background:white;border-top:1px solid var(--gray-100);
+      padding:6px 0 8px;
+    }
+    .phone-tab {
+      flex:1;text-align:center;font-size:8px;font-weight:600;
+      color:var(--gray-400);cursor:pointer;padding:3px;
+    }
+    .phone-tab.active { color:var(--navy); }
+    .phone-tab-icon { font-size:16px;display:block;margin-bottom:2px; }
+
+    /* ── BENEFITS ── */
+    .benefits-grid {
+      display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:56px;
+    }
+    .benefit-card {
+      display:flex;align-items:flex-start;gap:20px;
+      background:var(--white);border-radius:var(--radius-lg);
+      padding:28px;box-shadow:var(--shadow-md);border:1px solid var(--gray-100);
+      transition:transform .25s,box-shadow .25s;
+    }
+    .benefit-card:hover { transform:translateY(-4px);box-shadow:var(--shadow-lg); }
+    .benefit-icon {
+      width:56px;height:56px;border-radius:14px;
+      display:flex;align-items:center;justify-content:center;
+      font-size:26px;flex-shrink:0;
+    }
+    .benefit-card h3 { font-size:1.05rem;margin-bottom:6px;color:var(--navy); }
+    .benefit-card p  { font-size:.9rem;line-height:1.65; }
+
+    /* ── CTA FINAL ── */
+    .cta-final {
+      background:linear-gradient(135deg,var(--navy) 0%,#1A3D70 50%,#0D2848 100%);
+      position:relative;overflow:hidden;
+    }
+    .cta-final::before {
+      content:'';position:absolute;inset:0;
+      background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.03) 1px,transparent 0);
+      background-size:28px 28px;
+    }
+    .cta-inner {
+      position:relative;z-index:1;
+      text-align:center;max-width:640px;margin:0 auto;
+    }
+    .cta-inner h2 { color:var(--white);margin-bottom:16px; }
+    .cta-inner p  { color:rgba(255,255,255,.70);font-size:1.05rem;margin-bottom:40px;line-height:1.7; }
+    .cta-buttons  { display:flex;gap:14px;justify-content:center;flex-wrap:wrap; }
+
+    /* ── FOOTER ── */
+    .footer {
+      background:var(--gray-900);
+      padding:48px 0 28px;
+    }
+    .footer-inner {
+      max-width:1160px;margin:0 auto;padding:0 24px;
+    }
+    .footer-top {
+      display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;
+      gap:40px;margin-bottom:40px;
+    }
+    .footer-brand h3 {
+      font-family:var(--font-display);font-size:1.3rem;
+      color:var(--white);margin-bottom:10px;
+    }
+    .footer-brand p { font-size:.88rem;color:var(--gray-400);line-height:1.65;margin-bottom:16px; }
+    .footer-social { display:flex;gap:10px; }
+    .footer-social-btn {
+      width:36px;height:36px;border-radius:8px;
+      background:rgba(255,255,255,.07);
+      display:flex;align-items:center;justify-content:center;
+      font-size:16px;color:var(--gray-400);
+      cursor:pointer;transition:.2s;border:1px solid rgba(255,255,255,.06);
+    }
+    .footer-social-btn:hover { background:rgba(255,255,255,.15);color:var(--white); }
+
+    .footer-col h4 {
+      font-size:.82rem;font-weight:700;text-transform:uppercase;
+      letter-spacing:.07em;color:var(--gray-400);margin-bottom:14px;
+    }
+    .footer-col ul { list-style:none;display:flex;flex-direction:column;gap:8px; }
+    .footer-col li a {
+      font-size:.88rem;color:rgba(255,255,255,.60);transition:.2s;
+    }
+    .footer-col li a:hover { color:var(--white); }
+
+    .footer-bottom {
+      padding-top:24px;border-top:1px solid rgba(255,255,255,.07);
+      display:flex;justify-content:space-between;align-items:center;
+      flex-wrap:wrap;gap:12px;
+    }
+    .footer-copy { font-size:.82rem;color:var(--gray-400); }
+    .footer-links { display:flex;gap:20px; }
+    .footer-links a { font-size:.82rem;color:var(--gray-400);transition:.2s; }
+    .footer-links a:hover { color:var(--white); }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal {
+      opacity:0;transform:translateY(28px);
+      transition:opacity .7s cubic-bezier(.4,0,.2,1),transform .7s cubic-bezier(.4,0,.2,1);
+    }
+    .reveal.visible { opacity:1;transform:translateY(0); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width:1024px) {
+      .features-grid { grid-template-columns:repeat(2,1fr); }
+    }
+
+    @media (max-width:768px) {
+      .section { padding:64px 0; }
+      .hero-inner { grid-template-columns:1fr;gap:40px; }
+      .hero-visual { display:none; }
+      .solution-inner { grid-template-columns:1fr;gap:40px; }
+      .features-grid { grid-template-columns:1fr; }
+      .users-grid { grid-template-columns:1fr; }
+      .how-steps { grid-template-columns:repeat(2,1fr);gap:32px; }
+      .how-steps::before { display:none; }
+      .benefits-grid { grid-template-columns:1fr; }
+      .footer-top { grid-template-columns:1fr 1fr;gap:28px; }
+      .nav-links { display:none; }
+      .nav-toggle { display:flex; }
+      .nav-cta .btn-outline { display:none; }
+      .hero-stats { flex-wrap:wrap;gap:20px; }
+      .preview-sidebar { width:130px; }
+      .preview-stat-row { grid-template-columns:repeat(2,1fr); }
+    }
+
+    @media (max-width:480px) {
+      .footer-top { grid-template-columns:1fr; }
+      .cta-buttons { flex-direction:column;align-items:center; }
+      .hero-cta { flex-direction:column; }
+      .preview-sidebar { display:none; }
+    }
+
+    /* Mobile nav menu */
+    .mobile-menu {
+      display:none;
+      position:fixed;inset:0;
+      background:rgba(15,45,82,.97);
+      z-index:99;
+      flex-direction:column;
+      align-items:center;justify-content:center;
+      gap:32px;
+    }
+    .mobile-menu.open { display:flex; }
+    .mobile-menu a {
+      font-family:var(--font-display);
+      font-size:1.8rem;font-weight:700;
+      color:var(--white);transition:.2s;
+    }
+    .mobile-menu a:hover { color:var(--gold); }
+    .mobile-menu-close {
+      position:absolute;top:24px;right:28px;
+      font-size:32px;color:white;cursor:pointer;
+      background:none;border:none;line-height:1;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════ NAV ════ -->
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">
+      <div class="nav-logo-icon">✝</div>
+      QLTNTT
+    </a>
+    <ul class="nav-links">
+      <li><a href="#features">Tính năng</a></li>
+      <li><a href="#users">Dành cho ai</a></li>
+      <li><a href="#how">Cách hoạt động</a></li>
+      <li><a href="#preview">Demo</a></li>
+    </ul>
+    <div class="nav-cta">
+      <button class="btn btn-outline" onclick="openRegister()">Liên hệ demo</button>
+      <button class="btn btn-primary" onclick="openRegister()">Đăng ký ngay</button>
+    </div>
+    <div class="nav-toggle" id="navToggle" onclick="openMobileMenu()">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-menu-close" onclick="closeMobileMenu()">×</button>
+  <a href="#features" onclick="closeMobileMenu()">Tính năng</a>
+  <a href="#users" onclick="closeMobileMenu()">Dành cho ai</a>
+  <a href="#how" onclick="closeMobileMenu()">Cách hoạt động</a>
+  <a href="#preview" onclick="closeMobileMenu()">Demo</a>
+  <button class="btn btn-primary btn-lg" onclick="closeMobileMenu();scrollTo('#contact')">Đăng ký ngay →</button>
+</div>
+
+<!-- ════ HERO ════ -->
+<section class="hero" id="hero">
+  <div class="hero-orb hero-orb-1"></div>
+  <div class="hero-orb hero-orb-2"></div>
+
+  <div class="hero-inner container">
+    <!-- Text -->
+    <div class="hero-text">
+      <div class="hero-eyebrow">
+        <span class="hero-eyebrow-dot"></span>
+        Dành riêng cho Thiếu Nhi Thánh Thể
+      </div>
+
+      <h1>
+        Số hóa toàn bộ<br/>
+        hoạt động đoàn <em>TNTT</em><br/>
+        của giáo xứ bạn
+      </h1>
+
+      <p class="hero-sub">
+        Từ điểm danh, giáo lý, bí tích đến thông báo phụ huynh —
+        tất cả trong một hệ thống duy nhất. Chuyên nghiệp, dễ dùng,
+        phù hợp mọi quy mô đoàn.
+      </p>
+
+      <div class="hero-cta">
+        <button class="btn btn-primary btn-lg" onclick="openRegister()">
+          🚀 Đăng ký trải nghiệm
+        </button>
+        <button class="btn btn-outline btn-lg" onclick="openRegister()">
+          📞 Yêu cầu demo
+        </button>
+      </div>
+
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-val">12+</div>
+          <div class="hero-stat-label">Module tính năng</div>
+        </div>
+        <div>
+          <div class="hero-stat-val">3</div>
+          <div class="hero-stat-label">Nền tảng: Web & Mobile</div>
+        </div>
+        <div>
+          <div class="hero-stat-val">4</div>
+          <div class="hero-stat-label">Cấp tổ chức quản lý</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visual -->
+    <div class="hero-visual">
+      <div class="dashboard-mock">
+        <div class="mock-topbar">
+          <div class="mock-dots">
+            <div class="mock-dot"></div><div class="mock-dot"></div><div class="mock-dot"></div>
+          </div>
+          <div class="mock-title">QLTNTT – Bảng điều khiển</div>
+        </div>
+        <div class="mock-body">
+          <div class="mock-greeting">☀️ Chào anh Minh! Đoàn TNTT Gioan Baotixita Bảo Sơn</div>
+          <div class="mock-kpi-row">
+            <div class="mock-kpi">
+              <div class="mock-kpi-val">120</div>
+              <div class="mock-kpi-label">Đoàn sinh</div>
+              <div class="mock-kpi-badge">+5 kỳ này</div>
+            </div>
+            <div class="mock-kpi">
+              <div class="mock-kpi-val" style="color:#60A5FA">87%</div>
+              <div class="mock-kpi-label">Chuyên cần</div>
+              <div class="mock-kpi-badge">▲ +2%</div>
+            </div>
+            <div class="mock-kpi">
+              <div class="mock-kpi-val" style="color:#F87171">8</div>
+              <div class="mock-kpi-label">Vắng hôm nay</div>
+            </div>
+            <div class="mock-kpi">
+              <div class="mock-kpi-val" style="color:#FBBF24">23</div>
+              <div class="mock-kpi-label">Tốt nghiệp</div>
+            </div>
+          </div>
+          <div class="mock-chart-area">
+            <div class="mock-chart-title">Chuyên cần theo ngành (4 tuần)</div>
+            <div class="mock-bars">
+              <div class="mock-bar" style="height:75%"></div>
+              <div class="mock-bar" style="height:82%"></div>
+              <div class="mock-bar" style="height:70%"></div>
+              <div class="mock-bar" style="height:88%"></div>
+              <div class="mock-bar" style="height:65%"></div>
+              <div class="mock-bar" style="height:91%"></div>
+              <div class="mock-bar" style="height:78%"></div>
+              <div class="mock-bar" style="height:85%"></div>
+            </div>
+          </div>
+          <div class="mock-notif-row">
+            <div class="mock-notif-dot"></div>
+            <div class="mock-notif-text">✅ Đã gửi thông báo vắng cho 8 phụ huynh</div>
+          </div>
+          <div class="mock-notif-row" style="border-left-color:#FBBF24">
+            <div class="mock-notif-dot" style="background:#FBBF24"></div>
+            <div class="mock-notif-text">🏅 45 em đủ điều kiện tốt nghiệp năm nay</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating badges -->
+      <div class="hero-badge hero-badge--1">
+        <div class="hero-badge-icon">🔔</div>
+        <div>
+          <div class="hero-badge-text">Thông báo tự động</div>
+          <div class="hero-badge-sub">Gửi ngay khi vắng học</div>
+        </div>
+      </div>
+      <div class="hero-badge hero-badge--2">
+        <div class="hero-badge-icon">📱</div>
+        <div>
+          <div class="hero-badge-text">Điểm danh offline</div>
+          <div class="hero-badge-sub">Đồng bộ khi có mạng</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ PROBLEM ════ -->
+<section class="section section--alt" id="problem">
+  <div class="container">
+    <div class="reveal text-center">
+      <div class="label">Vấn đề hiện tại</div>
+      <h2 style="color:var(--navy);max-width:560px;margin:0 auto 12px">
+        Những nỗi đau mà hầu hết đoàn TNTT đang gặp phải
+      </h2>
+      <p style="max-width:520px;margin:0 auto;font-size:1rem">
+        Quản lý thủ công tốn thời gian, dễ sai sót và khiến huynh trưởng
+        mất đi thời gian quý báu cho việc đào tạo.
+      </p>
+    </div>
+
+    <div class="problem-grid">
+      <div class="problem-card reveal" style="--delay:.1s">
+        <div class="problem-icon">📝</div>
+        <h3>Sổ sách giấy tờ rườm rà</h3>
+        <p>Danh sách đoàn sinh, điểm danh, điểm số — tất cả ghi tay vào sổ. Cuối năm tổng hợp mất cả tuần, dễ thất lạc và sai sót.</p>
+      </div>
+      <div class="problem-card reveal" style="--delay:.2s">
+        <div class="problem-icon">⏰</div>
+        <h3>Điểm danh thủ công chậm chạp</h3>
+        <p>Gọi tên từng em, đánh dấu vào sổ — tốn 15-20 phút mỗi buổi. Huynh trưởng mệt mỏi, dữ liệu phân tán, khó tổng hợp.</p>
+      </div>
+      <div class="problem-card reveal" style="--delay:.3s">
+        <div class="problem-icon">📊</div>
+        <h3>Không theo dõi được điểm số & bí tích</h3>
+        <p>Điểm giáo lý, điểm rèn luyện, tình trạng bí tích Rửa tội, Xưng tội, Rước lễ — mỗi nơi một chỗ, không có cái nhìn tổng quát.</p>
+      </div>
+      <div class="problem-card reveal" style="--delay:.4s">
+        <div class="problem-icon">📱</div>
+        <h3>Phụ huynh không biết con đi học không</h3>
+        <p>Phụ huynh phải hỏi huynh trưởng qua Zalo mới biết con vắng. Không có hệ thống thông báo tự động, thông tin chậm trễ.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ SOLUTION ════ -->
+<section class="section" id="solution">
+  <div class="container">
+    <div class="solution-inner">
+      <div class="solution-text reveal">
+        <div class="label">Giải pháp</div>
+        <h2 style="color:var(--navy);margin-bottom:16px">
+          Một hệ thống duy nhất cho toàn bộ hoạt động TNTT
+        </h2>
+        <p>
+          QLTNTT được thiết kế dành riêng cho Thiếu Nhi Thánh Thể — từ cấp
+          Đoàn tại giáo xứ đến Tổng Liên Đoàn. Số hóa, tự động hóa và
+          minh bạch hóa mọi hoạt động.
+        </p>
+        <ul class="solution-points">
+          <li class="solution-point">
+            <div class="solution-point-icon">✅</div>
+            <span>Quản lý tập trung từ Đoàn đến Tổng Liên Đoàn theo cây phân cấp</span>
+          </li>
+          <li class="solution-point">
+            <div class="solution-point-icon">⚡</div>
+            <span>Điểm danh toàn lớp trong dưới 2 phút — kể cả khi mất mạng</span>
+          </li>
+          <li class="solution-point">
+            <div class="solution-point-icon">🔔</div>
+            <span>Tự động gửi thông báo cho phụ huynh ngay khi đoàn sinh vắng học</span>
+          </li>
+          <li class="solution-point">
+            <div class="solution-point-icon">📈</div>
+            <span>Theo dõi toàn bộ hành trình từ nhập học đến tốt nghiệp giáo lý</span>
+          </li>
+          <li class="solution-point">
+            <div class="solution-point-icon">🙏</div>
+            <span>Lưu trữ thông tin bí tích, hội đoàn — hồ sơ đoàn sinh đầy đủ nhất</span>
+          </li>
+        </ul>
+
+        <div style="margin-top:32px">
+          <button class="btn btn-primary" onclick="openRegister()">
+            Trải nghiệm miễn phí →
+          </button>
+        </div>
+      </div>
+
+      <div class="solution-visual reveal" style="--delay:.2s">
+        <div class="solution-card-stack">
+          <div class="sol-card">
+            <div class="sol-card-icon" style="background:var(--blue-light)">👥</div>
+            <div>
+              <div class="sol-card-title">Hồ sơ Đoàn sinh đầy đủ</div>
+              <div class="sol-card-desc">Thông tin cá nhân, bí tích, hội đoàn, điểm số</div>
+            </div>
+          </div>
+          <div class="sol-card">
+            <div class="sol-card-icon" style="background:#DCFCE7">✅</div>
+            <div>
+              <div class="sol-card-title">Điểm danh thông minh</div>
+              <div class="sol-card-desc">Một chạm, offline, đồng bộ tự động</div>
+            </div>
+          </div>
+          <div class="sol-card">
+            <div class="sol-card-icon" style="background:#FEF9C3">🔔</div>
+            <div>
+              <div class="sol-card-title">Thông báo tự động</div>
+              <div class="sol-card-desc">Zalo OA, In-app, SMS khi vắng không phép</div>
+            </div>
+          </div>
+          <div class="sol-card">
+            <div class="sol-card-icon" style="background:var(--gold-light)">🏅</div>
+            <div>
+              <div class="sol-card-title">Tốt nghiệp & Bằng giáo lý</div>
+              <div class="sol-card-desc">Xét điều kiện, cấp bằng, xuất danh sách</div>
+            </div>
+          </div>
+          <div class="sol-card">
+            <div class="sol-card-icon" style="background:#F3E8FF">📊</div>
+            <div>
+              <div class="sol-card-title">Báo cáo & Thống kê</div>
+              <div class="sol-card-desc">Dashboard trực quan cho từng cấp quản lý</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ FEATURES ════ -->
+<section class="section section--alt" id="features">
+  <div class="container">
+    <div class="reveal text-center">
+      <div class="label">Tính năng</div>
+      <h2 style="color:var(--navy);max-width:560px;margin:0 auto 12px">
+        Đầy đủ mọi nghiệp vụ của đoàn TNTT
+      </h2>
+      <p style="max-width:500px;margin:0 auto">
+        12 module tính năng, thiết kế dành riêng cho Thiếu Nhi Thánh Thể.
+        Không thừa, không thiếu.
+      </p>
+    </div>
+
+    <div class="features-grid">
+      <!-- 1 -->
+      <div class="feature-card reveal" style="--delay:.05s">
+        <div class="feature-icon-wrap" style="background:#DBEAFE">👥</div>
+        <h3>Quản lý Đoàn sinh</h3>
+        <p>Hồ sơ đầy đủ: thông tin cá nhân, ảnh, thông tin phụ huynh, lịch sử chuyển ngành. Tìm kiếm, nhập/xuất hàng loạt qua Excel.</p>
+        <div class="feature-benefit">💡 Tiết kiệm 80% thời gian quản lý hồ sơ</div>
+      </div>
+      <!-- 2 -->
+      <div class="feature-card reveal" style="--delay:.1s">
+        <div class="feature-icon-wrap" style="background:#DCFCE7">✅</div>
+        <h3>Điểm danh thông minh</h3>
+        <p>Điểm danh toàn lớp trong dưới 2 phút. Hỗ trợ offline, đồng bộ tự động. 4 trạng thái: Có mặt / Phép / Vắng KP / Trễ.</p>
+        <div class="feature-benefit">⚡ ≤ 2 phút cho 35 đoàn sinh</div>
+      </div>
+      <!-- 3 -->
+      <div class="feature-card reveal" style="--delay:.15s">
+        <div class="feature-icon-wrap" style="background:var(--gold-light)">🔔</div>
+        <h3>Thông báo Phụ huynh</h3>
+        <p>Tự động gửi Zalo OA, SMS, In-app khi vắng không phép. Nhật ký gửi chi tiết, gửi lại khi thất bại. Phụ huynh biết ngay.</p>
+        <div class="feature-benefit">📲 Gửi trong vòng 60 giây</div>
+      </div>
+      <!-- 4 -->
+      <div class="feature-card reveal" style="--delay:.2s">
+        <div class="feature-icon-wrap" style="background:#F3E8FF">🙏</div>
+        <h3>Quản lý Bí tích</h3>
+        <p>Lưu trữ đầy đủ: Rửa tội, Xưng tội lần đầu, Rước lễ lần đầu. Thống kê nhanh, bảo mật theo phân quyền. Dữ liệu tôn giáo được bảo vệ.</p>
+        <div class="feature-benefit">🔒 Bảo mật, chỉ người có quyền mới xem</div>
+      </div>
+      <!-- 5 -->
+      <div class="feature-card reveal" style="--delay:.25s">
+        <div class="feature-icon-wrap" style="background:#FEE2E2">🎵</div>
+        <h3>Quản lý Hội đoàn</h3>
+        <p>Dâng hoa, Ca đoàn, Lễ sinh... Một đoàn sinh tham gia nhiều hội đoàn. Lưu lịch sử tham gia, vai trò, ngày bắt đầu/kết thúc.</p>
+        <div class="feature-benefit">🌸 Quản lý đa hội đoàn dễ dàng</div>
+      </div>
+      <!-- 6 -->
+      <div class="feature-card reveal" style="--delay:.3s">
+        <div class="feature-icon-wrap" style="background:#FEF9C3">🏅</div>
+        <h3>Tốt nghiệp & Cấp bằng</h3>
+        <p>Tự động xét điều kiện tốt nghiệp. Cấp bằng hàng loạt. Xuất danh sách PDF/Excel. Quản lý số bằng, ngày cấp, người ký.</p>
+        <div class="feature-benefit">🎓 Quy trình nghiệm thu chuyên nghiệp</div>
+      </div>
+      <!-- 7 -->
+      <div class="feature-card reveal" style="--delay:.35s">
+        <div class="feature-icon-wrap" style="background:#DBEAFE">📊</div>
+        <h3>Điểm số & Xếp loại</h3>
+        <p>Điểm thi, điểm kiểm tra, điểm rèn luyện — phân loại rõ ràng. Tự động tính điểm tổng hợp. Workflow phê duyệt xếp loại 2 bước.</p>
+        <div class="feature-benefit">📈 Tự động tính toán, minh bạch</div>
+      </div>
+      <!-- 8 -->
+      <div class="feature-card reveal" style="--delay:.4s">
+        <div class="feature-icon-wrap" style="background:#DCFCE7">🏛️</div>
+        <h3>Cơ cấu tổ chức</h3>
+        <p>Hỗ trợ 4 cấp: Đoàn → Hiệp Đoàn → Liên Đoàn → Tổng Liên Đoàn. Phân quyền theo vai trò, cây tổ chức trực quan.</p>
+        <div class="feature-benefit">🌳 Quản lý đa cấp, đa Đoàn</div>
+      </div>
+      <!-- 9 -->
+      <div class="feature-card reveal" style="--delay:.45s">
+        <div class="feature-icon-wrap" style="background:var(--gold-light)">📅</div>
+        <h3>Sự kiện & Hoạt động</h3>
+        <p>Lập kế hoạch Trại hè, Tĩnh tâm, Sa mạc huấn luyện, Hội thi. Đăng ký tham gia, điểm danh sự kiện, ghi nhận kết quả.</p>
+        <div class="feature-benefit">📋 Lịch sự kiện tập trung, không bỏ sót</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ USERS ════ -->
+<section class="section" id="users">
+  <div class="container">
+    <div class="reveal text-center">
+      <div class="label">Dành cho ai</div>
+      <h2 style="color:var(--navy);max-width:560px;margin:0 auto 12px">
+        Lợi ích riêng cho từng vai trò
+      </h2>
+      <p style="max-width:500px;margin:0 auto">
+        Mỗi người dùng nhận được trải nghiệm được tối ưu
+        cho công việc và nhu cầu cụ thể của họ.
+      </p>
+    </div>
+
+    <div class="users-grid">
+      <!-- Admin -->
+      <div class="user-card user-card--admin reveal">
+        <div class="user-avatar">👨‍💼</div>
+        <div class="user-role">Trưởng Đoàn / Admin</div>
+        <h3>Toàn quyền kiểm soát, báo cáo tức thì</h3>
+        <p>Dashboard tổng quan, phê duyệt xếp loại, quản lý toàn bộ đoàn từ một màn hình duy nhất.</p>
+        <ul class="user-benefits">
+          <li class="user-benefit">
+            <div class="user-check">✓</div>
+            Dashboard KPI: chuyên cần, vắng, tốt nghiệp
+          </li>
+          <li class="user-benefit">
+            <div class="user-check">✓</div>
+            Phê duyệt xếp loại theo quy trình 2 bước
+          </li>
+          <li class="user-benefit">
+            <div class="user-check">✓</div>
+            Cấp bằng giáo lý hàng loạt, xuất PDF
+          </li>
+          <li class="user-benefit">
+            <div class="user-check">✓</div>
+            Báo cáo thống kê đa chiều, xuất Excel
+          </li>
+        </ul>
+      </div>
+
+      <!-- Huynh trưởng -->
+      <div class="user-card user-card--ht reveal" style="--delay:.1s">
+        <div class="user-avatar">👩‍🏫</div>
+        <div class="user-role">Huynh trưởng / Giáo lý viên</div>
+        <h3>Điểm danh nhanh, quản lý lớp dễ dàng</h3>
+        <p>Giao diện tối ưu cho điện thoại, hoàn thành điểm danh trong dưới 2 phút ngay cả khi mất mạng.</p>
+        <ul class="user-benefits">
+          <li class="user-benefit">
+            <div class="user-check">✓</div>
+            Điểm danh ≤ 2 phút, offline, đồng bộ tự động
+          </li>
+          <li class="user-benefit">
+            <div class="user-check">✓</div>
+            Nhập điểm số, điểm rèn luyện nhanh chóng
+          </li>
+          <li class="user-benefit">
+            <div class="user-check">✓</div>
+            Đề xuất xếp loại, nhận xét từng đoàn sinh
+          </li>
+          <li class="user-benefit">
+            <div class="user-check">✓</div>
+            Thông báo tự động gửi, không cần nhắn tay
+          </li>
+        </ul>
+      </div>
+
+      <!-- Phụ huynh -->
+      <div class="user-card user-card--ph reveal" style="--delay:.2s">
+        <div class="user-avatar">👩‍👦</div>
+        <div class="user-role">Phụ huynh</div>
+        <h3>Theo dõi con dễ dàng, nhận thông báo ngay</h3>
+        <p>Ứng dụng cực đơn giản — tối đa 3 bước để xem bất kỳ thông tin nào về con. Không cần hỏi huynh trưởng.</p>
+        <ul class="user-benefits">
+          <li class="user-benefit">
+            <div class="user-check">✓</div>
+            Nhận thông báo ngay khi con vắng học
+          </li>
+          <li class="user-benefit">
+            <div class="user-check">✓</div>
+            Xem điểm số, xếp loại, bí tích của con
+          </li>
+          <li class="user-benefit">
+            <div class="user-check">✓</div>
+            Hỗ trợ nhiều con trong cùng tài khoản
+          </li>
+          <li class="user-benefit">
+            <div class="user-check">✓</div>
+            Lịch sinh hoạt, sự kiện sắp tới rõ ràng
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ HOW IT WORKS ════ -->
+<section class="section section--alt" id="how">
+  <div class="container">
+    <div class="reveal text-center">
+      <div class="label">Cách hoạt động</div>
+      <h2 style="color:var(--navy);max-width:560px;margin:0 auto 12px">
+        Bắt đầu trong 4 bước đơn giản
+      </h2>
+      <p style="max-width:480px;margin:0 auto">
+        Không cần kỹ thuật. Không cần đào tạo phức tạp.
+        Đoàn của bạn có thể vận hành hệ thống ngay từ tuần đầu.
+      </p>
+    </div>
+
+    <div class="how-steps reveal">
+      <div class="how-step">
+        <div class="how-step-num how-step-num--1">🏛️</div>
+        <h3>Thiết lập giáo xứ</h3>
+        <p>Tạo cơ cấu tổ chức Đoàn, Ngành, phân quyền cho Trưởng Đoàn và Huynh trưởng. Hoàn thành trong 30 phút.</p>
+      </div>
+      <div class="how-step">
+        <div class="how-step-num how-step-num--2">👥</div>
+        <h3>Nhập Đoàn sinh</h3>
+        <p>Import danh sách từ Excel hoặc nhập tay. Hệ thống tự động phân ngành theo độ tuổi và sinh mã Đoàn sinh.</p>
+      </div>
+      <div class="how-step">
+        <div class="how-step-num how-step-num--3">✅</div>
+        <h3>Huynh trưởng điểm danh</h3>
+        <p>Mở app điện thoại, một chạm điểm danh toàn lớp trong dưới 2 phút — ngay cả khi mất mạng.</p>
+      </div>
+      <div class="how-step">
+        <div class="how-step-num how-step-num--4">🚀</div>
+        <h3>Hệ thống tự động xử lý</h3>
+        <p>Cập nhật chuyên cần, gửi thông báo phụ huynh, tính điểm tổng hợp. Tất cả tự động, không cần can thiệp.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ UI PREVIEW ════ -->
+<section class="section" id="preview">
+  <div class="container">
+    <div class="reveal text-center">
+      <div class="label">Giao diện</div>
+      <h2 style="color:var(--navy);max-width:560px;margin:0 auto 12px">
+        Hiện đại, trực quan, dễ dùng
+      </h2>
+      <p style="max-width:480px;margin:0 auto;margin-bottom:36px">
+        Thiết kế tối ưu cho cả Web Admin và Mobile App.
+        Bạn không cần đào tạo nhiều — giao diện đã tự nói lên tất cả.
+      </p>
+    </div>
+
+    <div class="preview-tabs reveal">
+      <button class="preview-tab active" onclick="switchTab('web')">🖥️ Web Admin</button>
+      <button class="preview-tab" onclick="switchTab('mobile')">📱 Mobile App</button>
+    </div>
+
+    <!-- Web Preview -->
+    <div class="preview-content active reveal" id="tab-web">
+      <div class="preview-mock">
+        <div class="preview-mock-inner">
+          <div class="preview-topbar">
+            <div class="preview-logo">✝ QLTNTT</div>
+            <div class="preview-user">Admin Đoàn · Trưởng Đoàn Minh</div>
+          </div>
+          <div class="preview-body">
+            <div class="preview-sidebar">
+              <div class="preview-nav-item active">🏠 Tổng quan</div>
+              <div class="preview-nav-item">👥 Đoàn sinh</div>
+              <div class="preview-nav-item">✅ Điểm danh</div>
+              <div class="preview-nav-item">📝 Điểm số</div>
+              <div class="preview-nav-item">🏆 Xếp loại</div>
+              <div class="preview-nav-item">🏅 Tốt nghiệp</div>
+              <div class="preview-nav-item">🙏 Bí tích</div>
+              <div class="preview-nav-item">🎵 Hội đoàn</div>
+              <div class="preview-nav-item">📊 Báo cáo</div>
+            </div>
+            <div class="preview-main">
+              <div class="preview-title">Tổng quan — Đoàn TNTT Gioan Baotixita GX. Bảo Sơn</div>
+              <div class="preview-stat-row">
+                <div class="preview-stat">
+                  <div class="preview-stat-v">120</div>
+                  <div class="preview-stat-l">Đoàn sinh</div>
+                </div>
+                <div class="preview-stat">
+                  <div class="preview-stat-v" style="color:var(--success)">87%</div>
+                  <div class="preview-stat-l">Chuyên cần</div>
+                </div>
+                <div class="preview-stat">
+                  <div class="preview-stat-v" style="color:#DC2626">8</div>
+                  <div class="preview-stat-l">Vắng hôm nay</div>
+                </div>
+                <div class="preview-stat">
+                  <div class="preview-stat-v" style="color:var(--gold)">23</div>
+                  <div class="preview-stat-l">Tốt nghiệp</div>
+                </div>
+              </div>
+              <div class="preview-table-wrap">
+                <div class="preview-table-head">
+                  <div class="preview-th">Họ tên</div>
+                  <div class="preview-th">Ngành</div>
+                  <div class="preview-th">Chuyên cần</div>
+                  <div class="preview-th">Trạng thái</div>
+                </div>
+                <div class="preview-table-row">
+                  <div class="preview-td name">Nguyễn Văn An</div>
+                  <div class="preview-td">Nghĩa Sĩ</div>
+                  <div class="preview-td" style="color:var(--success);font-weight:700">88%</div>
+                  <div class="preview-td"><span class="preview-badge-g">Hoạt động</span></div>
+                </div>
+                <div class="preview-table-row">
+                  <div class="preview-td name">Trần Thị Bình</div>
+                  <div class="preview-td">Thiếu Nhi</div>
+                  <div class="preview-td" style="color:#D97706;font-weight:700">75%</div>
+                  <div class="preview-td"><span class="preview-badge-g">Hoạt động</span></div>
+                </div>
+                <div class="preview-table-row">
+                  <div class="preview-td name">Lê Minh Cường</div>
+                  <div class="preview-td">Ấu Nhi</div>
+                  <div class="preview-td" style="color:var(--gray-400)">N/A</div>
+                  <div class="preview-td"><span class="preview-badge-w">Tạm nghỉ</span></div>
+                </div>
+                <div class="preview-table-row">
+                  <div class="preview-td name">Phạm Thu Diệu</div>
+                  <div class="preview-td">Hiệp Sĩ</div>
+                  <div class="preview-td" style="color:var(--success);font-weight:700">92%</div>
+                  <div class="preview-td"><span class="preview-badge-g">Hoạt động</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Preview -->
+    <div class="preview-content" id="tab-mobile">
+      <div class="mobile-preview-wrap">
+        <!-- Phone 1: Huynh trưởng trang chủ -->
+        <div>
+          <div style="text-align:center;font-size:.82rem;font-weight:700;color:var(--gray-600);margin-bottom:10px">🎓 Huynh trưởng</div>
+          <div class="phone">
+            <div class="phone-inner">
+              <div class="phone-statusbar"><span>09:41</span><span>🔋</span></div>
+              <div class="phone-topbar">
+                <div class="phone-topbar-title">Chào chị Lan! 👋</div>
+                <span style="font-size:18px">🔔</span>
+              </div>
+              <div class="phone-body">
+                <div style="font-size:11px;color:var(--gray-600);margin-bottom:10px">Lớp: <strong>Nghĩa Sĩ 2024-25</strong></div>
+                <div class="phone-kpi-row">
+                  <div class="phone-kpi"><div class="phone-kpi-v">35</div><div class="phone-kpi-l">Đoàn sinh</div></div>
+                  <div class="phone-kpi"><div class="phone-kpi-v" style="color:var(--success)">88%</div><div class="phone-kpi-l">Chuyên cần</div></div>
+                </div>
+                <div class="phone-card">
+                  <div class="phone-card-title">📋 Buổi học hôm nay – 14:00</div>
+                  <div style="background:var(--navy);color:white;border-radius:6px;padding:8px 12px;text-align:center;font-size:12px;font-weight:700;cursor:pointer">
+                    🚀 Bắt đầu điểm danh
+                  </div>
+                </div>
+                <div class="phone-card" style="background:#FEF9C3;border-color:#FDE68A">
+                  <div style="font-size:10px;font-weight:700;color:#854D0E">⚠️ 3 em chưa nhập điểm rèn luyện</div>
+                </div>
+              </div>
+              <div class="phone-bottomtab">
+                <div class="phone-tab active"><span class="phone-tab-icon">🏠</span>Trang chủ</div>
+                <div class="phone-tab"><span class="phone-tab-icon">📋</span>Điểm danh</div>
+                <div class="phone-tab"><span class="phone-tab-icon">🔔</span>Thông báo</div>
+                <div class="phone-tab"><span class="phone-tab-icon">👤</span>Hồ sơ</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phone 2: Điểm danh -->
+        <div>
+          <div style="text-align:center;font-size:.82rem;font-weight:700;color:var(--gray-600);margin-bottom:10px">📋 Điểm danh nhanh</div>
+          <div class="phone">
+            <div class="phone-inner">
+              <div class="phone-statusbar"><span>09:41</span><span>🔋</span></div>
+              <div class="phone-topbar">
+                <span style="cursor:pointer">←</span>
+                <div class="phone-topbar-title">Điểm danh</div>
+                <span></span>
+              </div>
+              <div style="background:#DBEAFE;padding:8px 12px;font-size:10px;color:var(--blue);font-weight:700;cursor:pointer;text-align:center">
+                ✓ Tất cả CÓ MẶT – Click để chọn nhanh
+              </div>
+              <div style="padding:8px 12px;overflow:auto;max-height:280px">
+                <div class="phone-attend-row">
+                  <div class="phone-avatar">NA</div>
+                  <div class="phone-attend-name">Nguyễn Văn An</div>
+                  <div class="phone-btn-group">
+                    <button class="phone-btn pb-p">✓</button>
+                    <button class="phone-btn pb-inactive">P</button>
+                    <button class="phone-btn pb-inactive">V</button>
+                  </div>
+                </div>
+                <div class="phone-attend-row">
+                  <div class="phone-avatar" style="background:#EF4444">TB</div>
+                  <div class="phone-attend-name">Trần Thị Bình</div>
+                  <div class="phone-btn-group">
+                    <button class="phone-btn pb-inactive">✓</button>
+                    <button class="phone-btn pb-inactive">P</button>
+                    <button class="phone-btn pb-v">V</button>
+                  </div>
+                </div>
+                <div class="phone-attend-row">
+                  <div class="phone-avatar" style="background:var(--success)">PD</div>
+                  <div class="phone-attend-name">Phạm Thu Diệu</div>
+                  <div class="phone-btn-group">
+                    <button class="phone-btn pb-p">✓</button>
+                    <button class="phone-btn pb-inactive">P</button>
+                    <button class="phone-btn pb-inactive">V</button>
+                  </div>
+                </div>
+                <div class="phone-attend-row">
+                  <div class="phone-avatar" style="background:#F59E0B">HE</div>
+                  <div class="phone-attend-name">Hoàng Anh Em</div>
+                  <div class="phone-btn-group">
+                    <button class="phone-btn pb-inactive">✓</button>
+                    <button class="phone-btn" style="background:#F59E0B;color:white">P</button>
+                    <button class="phone-btn pb-inactive">V</button>
+                  </div>
+                </div>
+                <div style="text-align:center;font-size:9px;color:var(--gray-400);padding:6px">... 31 em tiếp theo</div>
+              </div>
+              <div style="padding:10px 12px;border-top:1px solid var(--gray-100);background:white;display:flex;align-items:center;justify-content:space-between">
+                <div style="font-size:9px;color:var(--gray-600)">✓33 V1 P1</div>
+                <button style="background:var(--navy);color:white;border:none;border-radius:6px;padding:7px 14px;font-size:10px;font-weight:700;cursor:pointer">Lưu điểm danh</button>
+              </div>
+              <div class="phone-bottomtab">
+                <div class="phone-tab"><span class="phone-tab-icon">🏠</span>Trang chủ</div>
+                <div class="phone-tab active"><span class="phone-tab-icon">📋</span>Điểm danh</div>
+                <div class="phone-tab"><span class="phone-tab-icon">🔔</span>Thông báo</div>
+                <div class="phone-tab"><span class="phone-tab-icon">👤</span>Hồ sơ</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phone 3: Phụ huynh -->
+        <div>
+          <div style="text-align:center;font-size:.82rem;font-weight:700;color:var(--gray-600);margin-bottom:10px">👩 Phụ huynh</div>
+          <div class="phone">
+            <div class="phone-inner">
+              <div class="phone-statusbar"><span>09:41</span><span>🔋</span></div>
+              <div class="phone-topbar">
+                <div class="phone-topbar-title">Chào chị Hoa! 🌸</div>
+                <span style="font-size:18px;position:relative">🔔<span style="position:absolute;top:-4px;right:-4px;background:#EF4444;color:white;font-size:8px;font-weight:700;padding:1px 4px;border-radius:9999px">1</span></span>
+              </div>
+              <div class="phone-body">
+                <div style="display:flex;gap:6px;margin-bottom:10px">
+                  <div style="flex:1;padding:8px;background:var(--navy);border-radius:8px;text-align:center;cursor:pointer">
+                    <div style="font-size:18px">👦</div>
+                    <div style="font-size:10px;font-weight:700;color:white">Văn An</div>
+                    <div style="font-size:9px;color:rgba(255,255,255,.6)">Nghĩa Sĩ</div>
+                  </div>
+                  <div style="flex:1;padding:8px;background:var(--gray-100);border-radius:8px;text-align:center;cursor:pointer">
+                    <div style="font-size:18px">👧</div>
+                    <div style="font-size:10px;font-weight:700;color:var(--gray-900)">Thị Bình</div>
+                    <div style="font-size:9px;color:var(--gray-400)">Ấu Nhi</div>
+                  </div>
+                </div>
+                <div class="phone-card">
+                  <div class="phone-card-title">📊 Nguyễn Văn An</div>
+                  <div style="display:flex;justify-content:space-between;font-size:10px;padding:4px 0;border-bottom:1px solid var(--gray-100)">
+                    <span style="color:var(--gray-600)">Chuyên cần</span>
+                    <strong style="color:var(--success)">88%</strong>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;font-size:10px;padding:4px 0">
+                    <span style="color:var(--gray-600)">Xếp loại HK1</span>
+                    <span style="background:#DCFCE7;color:var(--success);padding:1px 6px;border-radius:4px;font-size:9px;font-weight:700">Giỏi ✓</span>
+                  </div>
+                </div>
+                <div class="phone-notif">
+                  <span style="font-size:14px">🔴</span>
+                  <div>Văn An vắng buổi học thứ Bảy 12/07<br/><span style="color:var(--gray-400)">Hôm nay · 08:35</span></div>
+                </div>
+              </div>
+              <div class="phone-bottomtab">
+                <div class="phone-tab active"><span class="phone-tab-icon">🏠</span>Trang chủ</div>
+                <div class="phone-tab"><span class="phone-tab-icon">📊</span>Kết quả</div>
+                <div class="phone-tab"><span class="phone-tab-icon">🔔</span>Thông báo</div>
+                <div class="phone-tab"><span class="phone-tab-icon">⚙️</span>Cài đặt</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ BENEFITS ════ -->
+<section class="section section--gold" id="benefits">
+  <div class="container">
+    <div class="reveal text-center">
+      <div class="label">Lợi ích</div>
+      <h2 style="color:var(--navy);max-width:560px;margin:0 auto 12px">
+        Tại sao đoàn của bạn cần QLTNTT?
+      </h2>
+      <p style="max-width:500px;margin:0 auto">
+        Không chỉ là phần mềm — đây là người trợ lý số
+        giúp huynh trưởng tập trung vào điều quan trọng nhất:
+        đào tạo và đồng hành cùng thiếu nhi.
+      </p>
+    </div>
+
+    <div class="benefits-grid">
+      <div class="benefit-card reveal">
+        <div class="benefit-icon" style="background:#DBEAFE">⏱️</div>
+        <div>
+          <h3>Tiết kiệm hàng chục giờ mỗi tháng</h3>
+          <p>Điểm danh, báo cáo, tổng hợp điểm số — tất cả tự động hóa. Huynh trưởng giành lại thời gian cho việc giảng dạy và đồng hành thiếu nhi.</p>
+        </div>
+      </div>
+      <div class="benefit-card reveal" style="--delay:.1s">
+        <div class="benefit-icon" style="background:#DCFCE7">✅</div>
+        <div>
+          <h3>Giảm sai sót xuống mức tối thiểu</h3>
+          <p>Dữ liệu tập trung, không bị phân tán hay thất lạc. Tính toán điểm số tự động, validation dữ liệu chặt chẽ. Không còn nhầm lẫn do sổ tay.</p>
+        </div>
+      </div>
+      <div class="benefit-card reveal" style="--delay:.2s">
+        <div class="benefit-icon" style="background:var(--gold-light)">🔍</div>
+        <div>
+          <h3>Minh bạch toàn bộ hoạt động</h3>
+          <p>Từng cấp quản lý thấy đúng phạm vi của mình. Phụ huynh biết rõ tình hình con. Ban điều hành nắm tổng thể toàn đoàn chỉ qua một dashboard.</p>
+        </div>
+      </div>
+      <div class="benefit-card reveal" style="--delay:.3s">
+        <div class="benefit-icon" style="background:#F3E8FF">❤️</div>
+        <div>
+          <h3>Kết nối phụ huynh — xây dựng cộng đồng</h3>
+          <p>Phụ huynh không còn thụ động chờ tin tức. Nhận thông báo ngay, xem tiến trình con trên app — sự gắn kết giữa gia đình và đoàn ngày càng bền chặt.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ CTA FINAL ════ -->
+<section class="section cta-final" id="contact">
+  <div class="container">
+    <div class="cta-inner reveal">
+      <div class="label" style="justify-content:center;color:rgba(200,146,42,.9)">Sẵn sàng bắt đầu?</div>
+      <h2>
+        Nâng tầm đoàn TNTT của bạn<br/>
+        ngay hôm nay
+      </h2>
+      <p>
+        Hãy để chúng tôi giúp bạn số hóa toàn bộ hoạt động đoàn.
+        Liên hệ để nhận buổi demo miễn phí, tư vấn triển khai
+        và hỗ trợ trong suốt quá trình sử dụng.
+      </p>
+      <div class="cta-buttons">
+        <button class="btn btn-primary btn-lg" onclick="openRegister()">
+          🚀 Đăng ký trải nghiệm miễn phí
+        </button>
+        <button class="btn btn-outline btn-lg" onclick="openRegister()">
+          📅 Đặt lịch demo
+        </button>
+      </div>
+      <p style="margin-top:24px;font-size:.85rem;color:rgba(255,255,255,.45)">
+        ✓ Không cần thẻ tín dụng &nbsp;·&nbsp;
+        ✓ Hỗ trợ triển khai tận nơi &nbsp;·&nbsp;
+        ✓ Bảo mật dữ liệu tuyệt đối
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ════ FOOTER ════ -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <h3>✝ QLTNTT</h3>
+        <p>
+          Hệ thống Quản lý Thiếu Nhi Thánh Thể — Số hóa toàn bộ
+          hoạt động đoàn, từ điểm danh đến tốt nghiệp giáo lý.
+          Dành riêng cho cộng đồng Công giáo Việt Nam.
+        </p>
+        <div class="footer-social">
+          <div class="footer-social-btn" title="Facebook">f</div>
+          <div class="footer-social-btn" title="Zalo">Z</div>
+          <div class="footer-social-btn" title="YouTube">▶</div>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Tính năng</h4>
+        <ul>
+          <li><a href="#features">Quản lý Đoàn sinh</a></li>
+          <li><a href="#features">Điểm danh thông minh</a></li>
+          <li><a href="#features">Quản lý Bí tích</a></li>
+          <li><a href="#features">Hội đoàn</a></li>
+          <li><a href="#features">Tốt nghiệp & Bằng</a></li>
+          <li><a href="#features">Thông báo Phụ huynh</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Dành cho</h4>
+        <ul>
+          <li><a href="#users">Trưởng Đoàn / Admin</a></li>
+          <li><a href="#users">Huynh trưởng</a></li>
+          <li><a href="#users">Phụ huynh</a></li>
+          <li><a href="#users">Giáo lý viên</a></li>
+          <li><a href="#users">Ban điều hành</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Liên hệ</h4>
+        <ul>
+          <li><a href="mailto:tnttgxbaoson.bdh@gmail.com">📧 tnttgxbaoson.bdh@gmail.com</a></li>
+          <li><a href="tel:+84327465047">📞 0327 465 047</a></li>
+          <li><a href="#">📍 TDP. Bảo Sơn, Bình Tuyền, Phú Thọ</a></li>
+          <li><a href="#">💬 Zalo: 0327 465 047</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-copy">
+        © 2025 QLTNTT. Phát triển với ❤️ cho cộng đồng Thiếu Nhi Thánh Thể Việt Nam.
+      </div>
+      <div class="footer-links">
+        <a href="#">Chính sách bảo mật</a>
+        <a href="#">Điều khoản sử dụng</a>
+        <a href="#">Trợ giúp</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ════ SCRIPTS ════ -->
+<script>
+  /* ── Navbar scroll effect ── */
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  /* ── Smooth scroll helper ── */
+  function scrollTo(selector) {
+    const el = document.querySelector(selector);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ── Mobile nav ── */
+  function openMobileMenu()  { document.getElementById('mobileMenu').classList.add('open'); document.body.style.overflow='hidden'; }
+  function closeMobileMenu() { document.getElementById('mobileMenu').classList.remove('open'); document.body.style.overflow=''; }
+
+  /* ── Preview tabs ── */
+  function switchTab(tab) {
+    document.querySelectorAll('.preview-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.preview-content').forEach(c => c.classList.remove('active'));
+    document.querySelector(`#tab-${tab}`).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  /* ── Scroll reveal ── */
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        const delay = parseFloat(entry.target.style.getPropertyValue('--delay') || '0');
+        setTimeout(() => entry.target.classList.add('visible'), delay * 1000);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+  revealEls.forEach(el => observer.observe(el));
+
+  /* ── Stagger children ── */
+  document.querySelectorAll('.problem-grid,.features-grid,.users-grid,.benefits-grid').forEach(grid => {
+    const children = grid.querySelectorAll('.reveal');
+    children.forEach((child, i) => {
+      if (!child.style.getPropertyValue('--delay')) {
+        child.style.setProperty('--delay', (i * 0.08).toFixed(2));
+      }
+    });
+  });
+
+  /* ── Register placeholder ── */
+  function openRegister() {
+    alert('🎉 Cảm ơn bạn đã quan tâm!\n\nVui lòng liên hệ:\n📧 tnttgxbaoson.bdh@gmail.com\n📞 0327 465 047\nhoặc nhắn Zalo để được tư vấn và đặt lịch demo miễn phí!');
+  }
+
+  /* ── Hero bar hover animation ── */
+  document.querySelectorAll('.mock-bar').forEach(bar => {
+    bar.addEventListener('mouseenter', () => {
+      bar.style.background = 'linear-gradient(180deg,#F0B64A,rgba(200,146,42,.4))';
+    });
+    bar.addEventListener('mouseleave', () => {
+      bar.style.background = 'linear-gradient(180deg,rgba(37,99,235,.8),rgba(37,99,235,.3))';
+    });
+  });
+</script>
+</body>
+</html>
